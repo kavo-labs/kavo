@@ -102,7 +102,7 @@ describe("generated route body metatype (issue #281)", () => {
     expect(RecordingPipe.metatypes).toEqual([UpdateTodoDto]);
   });
 
-  it("leaves the metatype unresolved when no schema.input.create is configured", async () => {
+  it("resolves the metatype to Object (nothing to validate against) when no schema.input.create is configured", async () => {
     @Kavo(Todo)
     @Controller("todos")
     class TodosController {}
@@ -110,10 +110,10 @@ describe("generated route body metatype (issue #281)", () => {
     await bootstrap([TodosController]);
     await request(server()).post("/todos").send({ title: "x" }).expect(201);
 
-    expect(RecordingPipe.metatypes).toEqual([undefined]);
+    expect(RecordingPipe.metatypes).toEqual([Object]);
   });
 
-  it("writes no metatype for a validator-shaped schema.input.create; the engine validates instead", async () => {
+  it("resolves Object, not a class, for a validator-shaped schema.input.create; the engine validates instead", async () => {
     const validator = {
       safeParse: (input: unknown) =>
         typeof (input as { title?: unknown }).title === "string" && (input as { title: string }).title !== ""
@@ -131,7 +131,7 @@ describe("generated route body metatype (issue #281)", () => {
     const ok = await request(server()).post("/todos").send({ title: "x" }).expect(201);
     // The validator's own `data` replaced the body.
     expect(ok.body.title).toBe("X");
-    expect(RecordingPipe.metatypes).toEqual([undefined, undefined]);
+    expect(RecordingPipe.metatypes).toEqual([Object, Object]);
   });
 
   it("does not disturb an @Override()'d route's own real design:paramtypes", async () => {
