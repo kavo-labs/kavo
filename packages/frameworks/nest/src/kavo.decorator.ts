@@ -670,9 +670,11 @@ function applyRouteDecorators(
  * validate it, with no change to how the pipe itself resolves a metatype.
  * `undefined` (the override path, which already carries real
  * `design:paramtypes` from its own compiled source) leaves that metadata
- * untouched rather than clobbering it. A validator-shaped `schema.input.<slot>`
- * intentionally writes no metadata — `ValidationPipe` has nothing to bind
- * to, and the engine's own `safeParse` covers it.
+ * untouched rather than clobbering it. Every other generated handler gets the
+ * array (issue #564: Nest 12.5 warns per handler without it); a
+ * validator-shaped `schema.input.<slot>` keeps `Object` at the body slot —
+ * `ValidationPipe` has nothing to bind to, and the engine's own `safeParse`
+ * covers it.
  */
 function applyParamDecorators(
   prototype: Record<string, unknown>,
@@ -695,15 +697,23 @@ function applyParamDecorators(
   ConditionalRequest()(prototype, methodName, index++);
   Req()(prototype, methodName, index++);
 
-  if (bodyIndex === -1 || schemaResolver === undefined) {
+  if (schemaResolver === undefined) {
     return;
   }
-  const bodySchema = bodyDtoFor(descriptor, schemaResolver);
-  if (bodySchema === null || !isSchemaClass(bodySchema)) {
-    return;
+  // One entry per decorated parameter, so Nest 12.5's `warnOnMissingParamtypes`
+  // (issue #564) finds metadata on every generated handler. `String` for the
+  // id, `Object` for everything else, which `ValidationPipe` skips; the body
+  // slot is overwritten below with its schema class where there is one.
+  const paramTypes: unknown[] = Array.from({ length: index }, () => Object);
+  if (route.hasIdParam) {
+    paramTypes[0] = String;
   }
-  const paramTypes: unknown[] = Array.from({ length: index });
-  paramTypes[bodyIndex] = bodySchema;
+  if (bodyIndex !== -1) {
+    const bodySchema = bodyDtoFor(descriptor, schemaResolver);
+    if (bodySchema !== null && isSchemaClass(bodySchema)) {
+      paramTypes[bodyIndex] = bodySchema;
+    }
+  }
   Reflect.defineMetadata("design:paramtypes", paramTypes, prototype, methodName);
 }
 
