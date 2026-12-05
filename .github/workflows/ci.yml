@@ -36,12 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # No `current` leg here, unlike `test`: while `current` resolves to a
-        # Node prerelease (27.0.0-alpha), dependency-cruiser's CLI refuses to
-        # start on it, so `depcruise` cannot pass whatever the code does. The
-        # `test` job still runs on `current`, which is the early warning that
-        # leg exists for. Add it back once Node 27 is released.
-        node: ["lts/-1", "lts/*"]
+        node: ["lts/-1", "lts/*", "current"]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -61,7 +56,15 @@ jobs:
       # `generate` first: the Prisma client it emits is what `build` and
       # `typecheck` compile @kavo/prisma against.
       - name: Build
-        run: pnpm run generate && pnpm run build && pnpm run typecheck && pnpm run depcruise && pnpm run lint
+        run: pnpm run generate && pnpm run build && pnpm run typecheck && pnpm run lint
+
+      # Skipped on `current` only: while it resolves to a Node prerelease
+      # (27.0.0-alpha), dependency-cruiser refuses to start on it, whatever
+      # the code does. The LTS legs still enforce the boundaries. Drop the
+      # condition once Node 27 is released.
+      - name: Check package boundaries
+        if: matrix.node != 'current'
+        run: pnpm run depcruise
 
   test:
     name: test (node ${{ matrix.node }})
