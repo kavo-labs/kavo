@@ -38,7 +38,7 @@
     "@mdx-js/mdx": "^3.1.1",
     "@swc/core": "^1.16.2",
     "@types/node": "^22.20.1",
-    "@vitest/coverage-v8": "^4.1.10",
+    "@vitest/coverage-v8": "^4.1.12",
     "cytoscape": "^3.34.2",
     "cytoscape-cose-bilkent": "^4.1.0",
     "dayjs": "^1.11.23",
@@ -55,7 +55,7 @@
     "vite": "^8.3.3",
     "vitepress": "^1.6.4",
     "vitepress-plugin-mermaid": "^2.0.17",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "version": "0.25.0"
 }
