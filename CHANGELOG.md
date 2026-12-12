@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.25.1](https://github.com/kavo-labs/kavo/compare/v0.25.0...v0.25.1) (2026-12-12)
+
+
+### CI
+
+* bump pnpm/action-setup from 6.1.0 to 6.1.1 ([#570](https://github.com/kavo-labs/kavo/issues/570)) ([c794e59](https://github.com/kavo-labs/kavo/commit/c794e59fa3182bbd1a063d293b26e982da3f3cd9))
+* bump the codeql-action group to 4.39.5 ([#569](https://github.com/kavo-labs/kavo/issues/569)) ([30e8b2d](https://github.com/kavo-labs/kavo/commit/30e8b2db84343e43d4ebbd9f0ad41ebacc5c79fd))
+
 ## [0.25.0](https://github.com/kavo-labs/kavo/compare/v0.24.0...v0.25.0) (2026-12-05)
 
 
